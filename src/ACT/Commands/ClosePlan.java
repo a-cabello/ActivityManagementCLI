@@ -1,0 +1,49 @@
+package ACT.Commands;
+
+import ACT.Error;
+import ACT.Plan.Plan;
+import ACT.Prompt;
+import ACT.SocialManager;
+
+public class ClosePlan extends Command {
+    private String[] params;
+
+    public ClosePlan(SocialManager socialManager, Prompt prompt) {
+        super("close-plan", 1, socialManager,prompt);
+    }
+
+    private String[] getCommandParts(String command) {
+        return command.split(":");
+    }
+
+    @Override
+    public boolean parse(String command) {
+        String commandName = this.getCommandParts(command)[0];
+        return commandName.equals(name);
+    }
+
+    @Override
+    public boolean checkParams(String command){
+        String arguments = this.getCommandParts(command)[1];
+        this.params = arguments.split(";");
+        return params.length == expectedParameters;
+    }
+
+    @Override
+    public void execute() {
+        Plan plan;
+        Error error = this.socialManager.checkClosePlan(Integer.parseInt(this.params[0]));
+        if(error.isNull()){
+            plan = this.socialManager.closePlan(Integer.parseInt(this.params[0]));
+            this.showMessage(plan);
+        }else{
+            error.writeln();
+        }
+    }
+    private void showMessage(Plan plan) {
+        System.out.print("Se ha cerrado con éxito el plan: " + plan.getName());
+        plan.getUserCollection().listUsers();
+        System.out.println();
+    }
+}
+
